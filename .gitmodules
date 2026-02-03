@@ -1,0 +1,3 @@
+[submodule "llmadapter"]
+	path = llmadapter
+	url = git@gitlab.zhizitech.org:ai/llmadapter.git

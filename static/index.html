@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ChatCoach Talker</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121a33;
+      --panel2:#0f1730;
+      --text:#e6e8ef;
+      --muted:#9aa3b2;
+      --border:rgba(255,255,255,.08);
+      --talker:#1c2c5a;
+      --user:#1a5a3a;
+      --accent:#6aa6ff;
+      --danger:#ff6a7a;
+      --ok:#45d483;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:radial-gradient(1000px 700px at 20% 0%, #16224a 0%, var(--bg) 45%), var(--bg);
+      color:var(--text);
+      font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "PingFang SC", "Microsoft YaHei";
+    }
+    .topbar{
+      position:sticky; top:0;
+      z-index:10;
+      background:rgba(11,16,32,.75);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--border);
+      padding:12px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.2px}
+    .badge{font-size:12px;color:var(--muted);border:1px solid var(--border);padding:2px 8px;border-radius:999px}
+    .container{padding:16px;max-width:1480px;margin:0 auto}
+    .grid{display:grid;grid-template-columns: minmax(420px, 1.2fr) minmax(300px, .9fr) minmax(420px, 1.1fr); gap:14px}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:14px;
+      overflow:hidden;
+    }
+    .cardHeader{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .cardHeader h2{margin:0;font-size:14px;color:var(--muted);font-weight:650;letter-spacing:.2px}
+    .cardBody{padding:14px}
+
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    label{font-size:12px;color:var(--muted)}
+    input[type="text"], input[type="number"], select, textarea{
+      background:rgba(0,0,0,.25);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:10px 10px;
+      border-radius:10px;
+      outline:none;
+    }
+    textarea{width:100%;min-height:68px;resize:vertical}
+    .btn{
+      background:rgba(106,166,255,.12);
+      border:1px solid rgba(106,166,255,.35);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:650;
+    }
+    .btn:hover{background:rgba(106,166,255,.18)}
+    .btn.secondary{background:rgba(255,255,255,.06);border:1px solid var(--border)}
+    .btn.secondary:hover{background:rgba(255,255,255,.08)}
+    .btn.ok{background:rgba(69,212,131,.12);border-color:rgba(69,212,131,.35)}
+    .btn.danger{background:rgba(255,106,122,.12);border-color:rgba(255,106,122,.35)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+
+    .chatBox{height:clamp(380px, 62vh, 640px);overflow:auto;padding:10px;background:rgba(0,0,0,.18);border:1px solid var(--border);border-radius:12px}
+    .msg{max-width:78%;padding:10px 12px;border-radius:14px;margin:10px 0;border:1px solid var(--border);line-height:1.35}
+    .msg small{display:block;color:var(--muted);margin-bottom:6px;font-size:11px}
+    .msg.talker{background:rgba(28,44,90,.55)}
+    .msg.user{background:rgba(26,90,58,.55);margin-left:auto}
+
+    .split{display:grid;grid-template-columns:1fr;gap:10px}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .box{background:rgba(0,0,0,.18);border:1px solid var(--border);border-radius:12px;padding:12px;min-height:160px;white-space:pre-wrap}
+    .hint{color:var(--muted);font-size:12px}
+
+    .checkList{background:rgba(0,0,0,.18);border:1px solid var(--border);border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:4px;overflow:visible}
+    .checkItem{display:flex;align-items:center;gap:10px;padding:6px 6px;border-radius:10px}
+    .checkItem:hover{background:rgba(255,255,255,.04)}
+    .checkItem input{transform:translateY(1px)}
+
+    .replyItem{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.18)}
+    .replyText{flex:1;white-space:pre-wrap;line-height:1.35}
+    .replyActions{display:flex;gap:8px}
+
+    .footerBar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+    .footerBar .row{flex:1}
+    .footerBar .btn{width:100%}
+    .pillGroup{display:flex;gap:8px;flex-wrap:wrap}
+    .pill{
+      display:flex;gap:8px;align-items:center;
+      border:1px solid var(--border);
+      background:rgba(0,0,0,.18);
+      padding:8px 10px;
+      border-radius:12px;
+    }
+
+    #analysisBox{max-height:220px;overflow:auto}
+    #replyList{max-height:clamp(260px, 46vh, 520px);overflow:auto;padding-right:4px}
+
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+      .chatBox{height:420px}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div>ChatCoach Talker</div>
+      <div class="badge">FastAPI</div>
+    </div>
+    <div class="hint" id="status">ready</div>
+  </div>
+
+  <div class="container">
+    <div class="grid">
+      <div class="card">
+        <div class="cardHeader">
+          <h2>Chat</h2>
+          <div class="row">
+            <label for="nickname">nickname</label>
+            <input id="nickname" type="text" value="talker" />
+          </div>
+        </div>
+        <div class="cardBody">
+          <div class="chatBox" id="chatBox"></div>
+
+          <div style="height:10px"></div>
+
+          <div class="pillGroup">
+            <div class="pill">
+              <label for="language">language</label>
+              <select id="language">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="pt">Português</option>
+                <option value="ar">العربية</option>
+              </select>
+            </div>
+            <div class="pill">
+              <label for="quality">quality</label>
+              <select id="quality">
+                <option value="low">low</option>
+                <option value="medium" selected>medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+            <div class="pill">
+              <label for="turns" title="聊天轮次（消息条数），越大生成的对话越长">turns</label>
+              <input id="turns" type="text" value="10" style="width:72px" title="聊天轮次（消息条数），越大生成的对话越长" />
+            </div>
+            <div class="pill">
+              <label for="talkerObedience" title="Obedience Level (0-100):
+0–30: 强烈偏离场景，回避、转移、敷衍
+31–60: 部分配合，但会测试 user 的意图
+61–90: 大体服从，但有边界
+91–100: 高度服从（教学模式）">obedience</label>
+              <input id="talkerObedience" type="number" min="0" max="100" value="60" style="width:84px" title="Obedience Level (0-100):
+0–30: 强烈偏离场景，回避、转移、敷衍
+31–60: 部分配合，但会测试 user 的意图
+61–90: 大体服从，但有边界
+91–100: 高度服从（教学模式）" />
+            </div>
+            <div class="pill" style="width:100%">
+              <label for="talkerHiddenGoal">hidden goal</label>
+              <select id="talkerHiddenGoal" style="flex:1" title="Talker 的隐藏心理目标（选择一个主导倾向）：
+Maintain emotional safety：保持情感安全
+Test user's sincerity：测试对方真诚度
+Slow down intimacy progression：放慢亲密推进
+Seek validation without commitment：要关注但不承诺
+Actively build intimacy：主动建立亲密">
+                <option value="Maintain emotional safety" selected>Maintain emotional safety（保持情感安全）</option>
+                <option value="Test user's sincerity">Test user's sincerity（测试对方真诚度）</option>
+                <option value="Slow down intimacy progression">Slow down intimacy progression（放慢亲密推进）</option>
+                <option value="Seek validation without commitment">Seek validation without commitment（要关注但不承诺）</option>
+                <option value="Actively build intimacy">Actively build intimacy（主动建立亲密）</option>
+              </select>
+            </div>
+            <div class="pill" style="width:100%">
+              <label for="userIntimacy" title="user 在对话中的亲密度阶段（用于控制 talker 的边界与回应尺度）">user intimacy</label>
+              <select id="userIntimacy" style="flex:1" title="亲密度阶段：
+陌生期：0-20
+熟人期：21-40
+朋友期：41-60
+亲密期：61-80
+羁绊期：81-100">
+                <option value="20">陌生期（0-20）</option>
+                <option value="40">熟人期（21-40）</option>
+                <option value="60" selected>朋友期（41-60）</option>
+                <option value="80">亲密期（61-80）</option>
+                <option value="100">羁绊期（81-100）</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="footerBar">
+            <div class="row">
+              <button class="btn secondary" id="btnGenDialog">Generate dialog</button>
+            </div>
+            <div class="row">
+              <button class="btn" id="btnAnalyze">Analyze + suggestions</button>
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="pillGroup">
+            <div class="pill" style="width:100%">
+              <label for="scenarioCategory">场景大类</label>
+              <select id="scenarioCategory" style="flex:1">
+                <option value="Safe / Low Risk">安全 / 低风险（Safe / Low Risk）</option>
+                <option value="Balanced / Medium Risk">平衡 / 中风险（Balanced / Medium Risk）</option>
+                <option value="Risky / High Reward">冒险 / 高回报（Risky / High Reward）</option>
+                <option value="Recovery / Repair">修复 / 补救（Recovery / Repair）</option>
+                <option value="Negative / Anti-pattern">负面 / 反模式（Negative / Anti-pattern）</option>
+              </select>
+            </div>
+            <div class="pill" style="width:100%">
+              <label for="scenarioCode">细分场景</label>
+              <select id="scenarioCode" style="flex:1"></select>
+            </div>
+          </div>
+
+          <div class="hint" style="margin-top:8px">
+            - 服务端接口：`/api/v1/llm/*`（第三方 LLM via llmadapter），`/api/v1/local/suggest_replies`（本地生成建议回复）
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHeader">
+          <h2>Persona</h2>
+        </div>
+        <div class="cardBody">
+          <div class="pillGroup">
+            <div class="pill" style="width:100%">
+              <label for="userGender">gender</label>
+              <select id="userGender" style="flex:1">
+                <option value="male">male</option>
+                <option value="female">female</option>
+                <option value="other">other</option>
+              </select>
+            </div>
+            <div class="pill" style="width:100%">
+              <label for="userAge">age</label>
+              <input id="userAge" type="number" min="1" max="120" value="19" style="flex:1" />
+            </div>
+            <div class="pill" style="width:100%">
+              <label>persona</label>
+              <div style="flex:1">
+                <div class="checkList" id="userPersonaList"></div>
+                <div class="hint" style="margin-top:6px">max 3</div>
+              </div>
+            </div>
+            <div class="pill" style="width:100%">
+              <label for="intimacy">intimacy</label>
+              <input id="intimacy" type="number" min="1" max="100" value="50" style="flex:1" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHeader">
+          <h2>Output</h2>
+          <div class="row">
+            <button class="btn secondary" id="btnTranslate">Translate output to 中文</button>
+          </div>
+        </div>
+        <div class="cardBody">
+          <div class="split">
+            <div>
+              <div class="hint">analysis</div>
+              <div class="box" id="analysisBox"></div>
+            </div>
+            <div>
+              <div class="hint">suggested replies</div>
+              <div id="replyList" class="split"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    dialogs: [],
+    lastSuggestReq: null,
+    lastSuggestResp: null
+  };
+
+  const scenarioMap = {
+    "Safe / Low Risk": [
+      "situational_comment",
+      "light_humor",
+      "neutral_open_question",
+      "shared_experience_probe",
+      "empathetic_ack",
+      "pace_matching",
+      "soft_callback",
+      "curiosity_frame",
+      "observational_flirt",
+      "appreciation_without_hook",
+      "calm_presence",
+      "low_pressure_invite"
+    ],
+    "Balanced / Medium Risk": [
+      "playful_tease",
+      "direct_compliment",
+      "emotional_resonance",
+      "perspective_flip",
+      "value_signal",
+      "micro_challenge",
+      "assumptive_frame",
+      "story_snippet",
+      "flirt_with_escape",
+      "selective_vulnerability",
+      "energy_injection",
+      "forward_reference",
+      "curiosity_hook",
+      "consent_check_light"
+    ],
+    "Risky / High Reward": [
+      "sexual_hint",
+      "dominant_lead",
+      "strong_frame_control",
+      "bold_assumption",
+      "fast_escalation",
+      "taboo_play",
+      "polarity_push",
+      "emotional_spike",
+      "intimate_projection",
+      "scarcity_signal"
+    ],
+    "Recovery / Repair": [
+      "tension_release",
+      "boundary_respect",
+      "misstep_repair",
+      "emotional_deescalation",
+      "graceful_exit"
+    ],
+    "Negative / Anti-pattern": [
+      "validation_seeking",
+      "logical_interview",
+      "over_explaining",
+      "neediness_signal",
+      "performative_niceness"
+    ]
+  };
+
+  const scenarioCategoryZh = {
+    "Safe / Low Risk": "安全/低风险",
+    "Balanced / Medium Risk": "平衡/中风险",
+    "Risky / High Reward": "冒险/高回报",
+    "Recovery / Repair": "修复/补救",
+    "Negative / Anti-pattern": "负面/反模式"
+  };
+
+  const scenarioCodeZh = {
+    situational_comment: "情境评论",
+    light_humor: "轻度幽默",
+    neutral_open_question: "中性开放问题",
+    shared_experience_probe: "共同经历探询",
+    empathetic_ack: "共情认可",
+    pace_matching: "节奏匹配",
+    soft_callback: "轻柔呼应",
+    curiosity_frame: "好奇框架",
+    observational_flirt: "观察式调情",
+    appreciation_without_hook: "纯欣赏不求回报",
+    calm_presence: "稳定存在感",
+    low_pressure_invite: "低压力邀约",
+
+    playful_tease: "俏皮调侃",
+    direct_compliment: "直接夸赞",
+    emotional_resonance: "情绪共鸣",
+    perspective_flip: "视角反转",
+    value_signal: "价值展示",
+    micro_challenge: "微挑战",
+    assumptive_frame: "假设式框架",
+    story_snippet: "故事片段",
+    flirt_with_escape: "有退路的调情",
+    selective_vulnerability: "选择性示弱",
+    energy_injection: "能量注入",
+    forward_reference: "未来指涉",
+    curiosity_hook: "好奇钩子",
+    consent_check_light: "轻度确认边界",
+
+    sexual_hint: "性暗示",
+    dominant_lead: "主导引领",
+    strong_frame_control: "强框架控制",
+    bold_assumption: "大胆假设",
+    fast_escalation: "快速升级",
+    taboo_play: "禁忌玩笑",
+    polarity_push: "极性推拉",
+    emotional_spike: "情绪峰值",
+    intimate_projection: "亲密投射",
+    scarcity_signal: "稀缺信号",
+
+    tension_release: "缓解紧张",
+    boundary_respect: "尊重边界",
+    misstep_repair: "失误修复",
+    emotional_deescalation: "情绪降温",
+    graceful_exit: "体面退出",
+
+    validation_seeking: "寻求认可",
+    logical_interview: "逻辑式审问",
+    over_explaining: "过度解释",
+    neediness_signal: "需求感外露",
+    performative_niceness: "表演型好人"
+  };
+
+  function setStatus(text){
+    $("status").textContent = text;
+  }
+
+  async function loadPersonas(){
+    const list = $("userPersonaList");
+    list.innerHTML = "";
+    try{
+      const res = await fetch("/api/v1/personas");
+      const data = await res.json();
+      if (Array.isArray(data)){
+        for (const item of data){
+          const code = item.code;
+          const name = item.name;
+          const row = document.createElement("label");
+          row.className = "checkItem";
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = code;
+          cb.name = "persona";
+          cb.addEventListener("change", () => {
+            const checked = Array.from(list.querySelectorAll('input[type="checkbox"]:checked'));
+            if (checked.length > 3){
+              cb.checked = false;
+              setStatus("max 3 personas");
+              setTimeout(() => setStatus("ready"), 800);
+            }
+          });
+
+          const text = document.createElement("div");
+          text.textContent = `${code} - ${name}`;
+
+          row.appendChild(cb);
+          row.appendChild(text);
+          list.appendChild(row);
+        }
+      }
+    }catch(e){
+      // ignore
+    }
+    if (list.children.length === 0){
+      const row = document.createElement("label");
+      row.className = "checkItem";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.value = "UNIQUE";
+      cb.name = "persona";
+      cb.checked = true;
+      const text = document.createElement("div");
+      text.textContent = "UNIQUE";
+      row.appendChild(cb);
+      row.appendChild(text);
+      list.appendChild(row);
+    }
+  }
+
+  function getSelectedPersonaCodes(){
+    const list = $("userPersonaList");
+    const checked = Array.from(list.querySelectorAll('input[type="checkbox"]:checked')).map(x => x.value);
+    const uniq = Array.from(new Set(checked)).slice(0, 3);
+    if (uniq.length === 0) return ["UNIQUE"];
+    return uniq;
+  }
+
+  function renderChat(){
+    const box = $("chatBox");
+    box.innerHTML = "";
+    for (const m of state.dialogs){
+      const div = document.createElement("div");
+      div.className = `msg ${m.speaker}`;
+      const meta = document.createElement("small");
+      meta.textContent = m.speaker === "talker" ? $("nickname").value || "talker" : "user";
+      const body = document.createElement("div");
+      body.textContent = m.text;
+      div.appendChild(meta);
+      div.appendChild(body);
+      box.appendChild(div);
+    }
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function renderReplies(replies){
+    const list = $("replyList");
+    list.innerHTML = "";
+
+    if (!replies || replies.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "box";
+      empty.textContent = "(no replies)";
+      list.appendChild(empty);
+      return;
+    }
+
+    for (const text of replies){
+      const wrap = document.createElement("div");
+      wrap.className = "replyItem";
+
+      const t = document.createElement("div");
+      t.className = "replyText";
+      t.textContent = text;
+
+      const act = document.createElement("div");
+      act.className = "replyActions";
+
+      const btnOk = document.createElement("button");
+      btnOk.className = "btn ok";
+      btnOk.textContent = "Useful";
+      btnOk.onclick = () => sendFeedback(text, true);
+
+      const btnNo = document.createElement("button");
+      btnNo.className = "btn danger";
+      btnNo.textContent = "Not useful";
+      btnNo.onclick = () => sendFeedback(text, false);
+
+      act.appendChild(btnOk);
+      act.appendChild(btnNo);
+
+      wrap.appendChild(t);
+      wrap.appendChild(act);
+
+      list.appendChild(wrap);
+    }
+  }
+
+  async function jsonFetch(url, payload){
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    if (!res.ok){
+      throw new Error(text || res.statusText);
+    }
+    try { return JSON.parse(text); } catch { return text; }
+  }
+
+  function commonPayload(){
+    return {
+      nickname: $("nickname").value || "talker",
+      language: $("language").value,
+      quality: $("quality").value
+    };
+  }
+
+  async function generateDialog(){
+    setStatus("generating dialog...");
+    try{
+      const turns = Math.max(2, Math.min(40, Number($("turns").value || 10)));
+      const talker_obedience = Math.max(0, Math.min(100, Number($("talkerObedience").value || 60)));
+      const talker_hidden_goal = $("talkerHiddenGoal").value || "Maintain emotional safety";
+      const user_intimacy_value = Math.max(0, Math.min(100, Number($("userIntimacy").value || 60)));
+      const payload = {
+        ...commonPayload(),
+        turns,
+        talker_obedience,
+        talker_hidden_goal,
+        user_intimacy_value,
+        scenario_category: $("scenarioCategory").value,
+        scenario_code: $("scenarioCode").value
+      };
+      try{
+        const data = await jsonFetch("/api/v1/llm/generate_dialog", payload);
+        if (data.dialogs && data.dialogs.length){
+          state.dialogs = data.dialogs;
+        }else{
+          state.dialogs = [{speaker:"talker", text:"(LLM returned non-JSON content, see raw output in analysis box)"}];
+          $("analysisBox").textContent = data.raw || "";
+        }
+        renderChat();
+      } catch (e){
+        $("analysisBox").textContent = String(e && e.message ? e.message : e);
+        state.dialogs = [{speaker:"talker", text:"(generate dialog failed, see error in analysis box)"}];
+        renderChat();
+      }
+    } finally {
+      setStatus("ready");
+    }
+  }
+
+  function updateScenarioCodes(){
+    const category = $("scenarioCategory").value;
+    const codes = scenarioMap[category] || [];
+    const select = $("scenarioCode");
+    const prev = select.value;
+    select.innerHTML = "";
+    for (const c of codes){
+      const opt = document.createElement("option");
+      opt.value = c;
+      const zh = scenarioCodeZh[c];
+      opt.textContent = zh ? `${zh}（${c}）` : c;
+      select.appendChild(opt);
+    }
+    if (prev && codes.includes(prev)) {
+      select.value = prev;
+    }
+  }
+
+  async function analyze(){
+    setStatus("requesting suggestions...");
+    $("analysisBox").textContent = "";
+    renderReplies([]);
+
+    const uuid = () => {
+      if (globalThis.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+    };
+
+    const qualityMap = {
+      low: "cheap",
+      medium: "normal",
+      high: "premium"
+    };
+    const q = $("quality").value;
+    const quality = qualityMap[q] || "normal";
+    const languageMap = {
+      zh: "zh-CN",
+      en: "en",
+      es: "es",
+      pt: "pt",
+      ar: "ar"
+    };
+    const language = languageMap[$("language").value] || "en";
+    const nickname = $("nickname").value || "talker";
+    const scene = 1;
+
+    const intimacy = Math.max(1, Math.min(100, Number($("intimacy").value || 50)));
+    const age = Math.max(1, Math.min(120, Number($("userAge").value || 19)));
+    const gender = $("userGender").value || "male";
+    const personaCodes = getSelectedPersonaCodes();
+    const persona = JSON.stringify({gender, age, persona: personaCodes});
+
+    const payload = {
+      user_id: "web",
+      target_id: nickname,
+      conversation_id: uuid(),
+      resource: null,
+      language,
+      quality,
+      force_regenerate: false,
+      dialogs: state.dialogs,
+      intimacy_value: intimacy,
+      persona,
+      scene
+    };
+
+    state.lastSuggestReq = payload;
+    state.lastSuggestResp = null;
+
+    try{
+      const data = await jsonFetch("/api/v1/local/suggest_replies", payload);
+
+      state.lastSuggestResp = data;
+
+      const meta = {
+        confidence: data.confidence,
+        intimacy_level_before: data.intimacy_level_before,
+        intimacy_level_after: data.intimacy_level_after,
+        model: data.model,
+        provider: data.provider,
+        cost_usd: data.cost_usd,
+        fallback: data.fallback
+      };
+      $("analysisBox").textContent = JSON.stringify(meta, null, 2);
+      renderReplies(data && data.reply_text ? [data.reply_text] : []);
+    } finally {
+      setStatus("ready");
+    }
+  }
+
+  async function translateOutput(){
+    const analysisText = $("analysisBox").textContent.trim();
+    const replyEls = Array.from(document.querySelectorAll("#replyList .replyText"));
+    if (!analysisText && replyEls.length === 0) return;
+
+    setStatus("translating...");
+    try{
+      if (analysisText){
+        const data = await jsonFetch("/api/v1/llm/translate_to_zh", {text: analysisText, quality: "low"});
+        if (data && data.translated){
+          $("analysisBox").textContent = data.translated;
+        }
+      }
+
+      for (const el of replyEls){
+        const t = (el.textContent || "").trim();
+        if (!t) continue;
+        const data = await jsonFetch("/api/v1/llm/translate_to_zh", {text: t, quality: "low"});
+        if (data && data.translated){
+          el.textContent = data.translated;
+        }
+      }
+    } finally {
+      setStatus("ready");
+    }
+  }
+
+  async function sendFeedback(replyText, useful){
+    setStatus("sending feedback...");
+    try{
+      await jsonFetch("/api/v1/feedback", {
+        reply_text: replyText,
+        useful,
+        generate_reply_request: state.lastSuggestReq,
+        generate_reply_response: state.lastSuggestResp
+      });
+    } finally {
+      setStatus("ready");
+    }
+  }
+
+  $("btnGenDialog").onclick = generateDialog;
+  $("btnAnalyze").onclick = analyze;
+  $("btnTranslate").onclick = translateOutput;
+
+  $("scenarioCategory").addEventListener("change", updateScenarioCodes);
+
+  // initial render
+  renderChat();
+  renderReplies([]);
+  updateScenarioCodes();
+  loadPersonas();
+</script>
+</body>
+</html>

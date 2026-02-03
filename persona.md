@@ -1,0 +1,46 @@
+> ⚠️ 已迁移：显式标签配置已转为 `explicit_tags_2025-01-27.yaml`，后续以该 YAML 为准。
+
+| id | code | name | category |
+|---:|---|---|---|
+| 1 | GENTLE | 温柔 | PERSONALITY |
+| 2 | DELICATE | 细腻 | PERSONALITY |
+| 3 | HUMOROUS | 幽默 | PERSONALITY |
+| 4 | PURE | 纯情 | PERSONALITY |
+| 5 | ROMANTIC | 浪漫 | PERSONALITY |
+| 6 | MATURE | 成熟 | PERSONALITY |
+| 7 | WISE | 睿智 | PERSONALITY |
+| 8 | WITTY | 风趣 | PERSONALITY |
+| 9 | CUTE | 可爱 | PERSONALITY |
+| 10 | PLAYFUL | 俏皮 | PERSONALITY |
+| 11 | COLD | 高冷 | PERSONALITY |
+| 12 | SHY | 害羞 | PERSONALITY |
+| 13 | INTROVERTED | 内向 | PERSONALITY |
+| 14 | BRAVE | 勇敢 | PERSONALITY |
+| 15 | OPEN_MINDED | 思想开放 | PERSONALITY |
+| 16 | BALANCED | 平衡 | PERSONALITY |
+| 17 | TOLERANT | 包容 | PERSONALITY |
+| 18 | RESILIENT | 坚韧 | PERSONALITY |
+| 19 | HIGH_IQ | 高智商 | ABILITY |
+| 20 | HIGH_EQ | 高情商 | ABILITY |
+| 21 | INTELLIGENT | 聪慧 | ABILITY |
+| 22 | LEARNED | 博学 | ABILITY |
+| 23 | TALENTED | 才华横溢 | ABILITY |
+| 24 | ELEGANT | 优雅 | TEMPERAMENT |
+| 25 | GENTLEMAN | 绅士 | TEMPERAMENT |
+| 26 | DOMINEERING | 霸气 | TEMPERAMENT |
+| 27 | SUNNY | 阳光 | TEMPERAMENT |
+| 28 | REFINED | 斯文 | TEMPERAMENT |
+| 29 | ROGUE_HANDSOME | 痞帅 | TEMPERAMENT |
+| 30 | DEMONIC | 妖孽 | TEMPERAMENT |
+| 31 | ASCETIC | 禁欲 | TEMPERAMENT |
+| 32 | SEDUCTIVE | 邪魅 | TEMPERAMENT |
+| 33 | DISSOLUTE | 风流 | TEMPERAMENT |
+| 34 | SICKLY_CUTE | 病娇 | TEMPERAMENT |
+| 35 | UNIQUE | 独特 | TEMPERAMENT |
+| 36 | WARM_MAN | 暖男 | RELATION |
+| 37 | LOYAL_DOG | 忠犬 | RELATION |
+| 38 | OVERBEARING | 霸道 | RELATION |
+| 39 | STRONG | 强势 | RELATION |
+| 40 | ACTIVE | 主动 | RELATION |
+| 41 | CONSIDERATE | 体贴 | RELATION |
+| 42 | UNDERSTANDING | 善解人意 | RELATION |
