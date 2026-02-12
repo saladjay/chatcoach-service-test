@@ -3,6 +3,7 @@ import os
 import sys
 import json
 import datetime
+import re
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -338,10 +339,47 @@ async def suggest_replies_local(req: GenerateReplyRequest):
     if not url:
         raise HTTPException(status_code=500, detail="Missing generate.url in config.yaml")
 
-    logger.info(f"dialogs:{req.dialogs}")
+    payload = req.model_dump()
+    lang = (req.language or "").strip().lower()
+    if lang and not lang.startswith("zh"):
+        def _strip_zh(text: str) -> str | None:
+            raw_lines = [s for s in re.split(r"\r?\n", text or "")]
+            cleaned_lines: list[str] = []
+            for line in raw_lines:
+                line = (line or "").strip()
+                if not line:
+                    continue
+                # Remove any CJK chars; keep the remaining part if it's still meaningful.
+                line2 = re.sub(r"[\u4e00-\u9fff]+", "", line).strip()
+                if line2 and any(ch.isalnum() for ch in line2):
+                    cleaned_lines.append(line2)
+            if cleaned_lines:
+                return "\n".join(cleaned_lines)
+            return None
+
+        cleaned_dialogs: list[dict[str, Any]] = []
+        for d in (payload.get("dialogs") or []):
+            if not isinstance(d, dict):
+                continue
+            d2 = dict(d)
+            if isinstance(d2.get("text"), str):
+                cleaned = _strip_zh(d2["text"])
+                if not cleaned:
+                    continue
+                d2["text"] = cleaned
+            elif isinstance(d2.get("content"), str):
+                cleaned = _strip_zh(d2["content"])
+                if not cleaned:
+                    continue
+                d2["content"] = cleaned
+            cleaned_dialogs.append(d2)
+        payload["dialogs"] = cleaned_dialogs
+
+    
+    logger.info(f"dialogs:{payload.get('dialogs')}")
     logger.info(f"url:{url}")
     async with httpx.AsyncClient(timeout=120.0) as client:
-        r = await client.post(url, json=req.model_dump())
+        r = await client.post(url, json=payload)
     if r.status_code >= 400:
         raise HTTPException(status_code=502, detail=r.text)
 

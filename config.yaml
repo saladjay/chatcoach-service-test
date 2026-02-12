@@ -1,3 +1,4 @@
 generate:
-    url: "http://192.168.0.96:8000/api/v1/generate/reply"
-    
+    # url: "http://192.168.0.96:8000/api/v1/generate/reply"
+    # url: "http://38.29.145.131:8000/api/v1/generate/reply"
+    url: "http://190.92.215.197:80/api/v1/generate/reply"
